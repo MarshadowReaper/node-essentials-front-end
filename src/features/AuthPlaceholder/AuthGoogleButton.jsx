@@ -1,14 +1,17 @@
-import {useContext} from 'react';
-import {useNavigate} from 'react-router-dom';
-import {useGoogleLogin} from '@react-oauth/google';
-import {actions as userActions, context as UserContext} from '../../reducers/user.reducer.js';
+import { useContext } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useGoogleLogin } from '@react-oauth/google';
+import {
+  actions as userActions,
+  context as UserContext,
+} from '../../reducers/user.reducer.js';
 
-// const urlBase = import.meta.env.VITE_BASE_URL;
-const urlBase = '';
+// const urlBase = import.meta.env.VITE_BASE_URL || 'https://node-homework-uinl.onrender.com';
+const urlBase = 'https://node-homework-uinl.onrender.com';
 
 function AuthGoogleButton() {
   const navigate = useNavigate();
-  const {dispatch} = useContext(UserContext);
+  const { dispatch } = useContext(UserContext);
 
   const handleGoogleLogon = useGoogleLogin({
     onSuccess: async (codeResponse) => {
@@ -16,7 +19,7 @@ function AuthGoogleButton() {
         dispatch({ type: userActions.fetchUser });
         const res = await fetch(`${urlBase}/api/users/googleLogon`, {
           body: JSON.stringify({
-            code: codeResponse.code
+            code: codeResponse.code,
           }),
           method: 'POST',
           headers: {
@@ -29,12 +32,15 @@ function AuthGoogleButton() {
         if (res.status === 200 && data.name && data.csrfToken) {
           dispatch({ type: userActions.loadUser, payload: data });
           navigate('/');
-        // register case
+          // register case
         } else if (res.status === 201 && data.user && data.csrfToken) {
-          dispatch({ type: userActions.loadUser, payload: {
-            name: data.user.name,
-            csrfToken: data.csrfToken
-          }});
+          dispatch({
+            type: userActions.loadUser,
+            payload: {
+              name: data.user.name,
+              csrfToken: data.csrfToken,
+            },
+          });
           navigate('/');
         } else {
           setError(`Authentication failed: ${data?.message}`);
@@ -51,16 +57,10 @@ function AuthGoogleButton() {
   });
 
   const setError = (error) => {
-    dispatch({type: userActions.setAuthError, error: error});
+    dispatch({ type: userActions.setAuthError, error: error });
   };
 
-  return (
-    <button
-      onClick={handleGoogleLogon}
-    >
-      Logon with Google
-    </button>
-  );
+  return <button onClick={handleGoogleLogon}>Logon with Google</button>;
 }
 
 export default AuthGoogleButton;
